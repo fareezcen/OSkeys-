@@ -4,9 +4,23 @@ package=id.oskeys.keyboard
 apk=dist/OSkeys-1.1.0.apk
 mkdir -p smoke
 adb install -r "$apk"
-adb shell ime list -a -s | tr -d '\r' | tee smoke/ime-list.txt
-ime="$(grep -E "^$package/" smoke/ime-list.txt | head -n 1)"
-test -n "$ime"
+# Android 10 can update the IME list asynchronously after package installation.
+adb shell am start -W -n "$package/.SettingsActivity" | tee smoke/activity.txt
+grep -q 'Status: ok' smoke/activity.txt
+ime=""
+for i in $(seq 1 35); do
+    adb shell ime list -a -s | tr -d '\r' > smoke/ime-list.txt
+    ime="$(grep -E "^$package/" smoke/ime-list.txt | head -n 1 || true)"
+    if [[ -n "$ime" ]]; then break; fi
+    sleep 1
+done
+cat smoke/ime-list.txt
+if [[ -z "$ime" ]]; then
+    adb shell dumpsys package "$package" | tee smoke/package.txt
+    adb shell cmd package query-services --brief -a android.view.InputMethod | tee smoke/services.txt || true
+    adb logcat -d -s InputMethodManagerService PackageManager AndroidRuntime | tee smoke/ime-logcat.txt
+    exit 1
+fi
 adb shell ime enable "$ime"
 adb shell ime set "$ime"
 adb shell settings get secure default_input_method | tr -d '\r' | tee smoke/default-ime.txt
