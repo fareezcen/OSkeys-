@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">OSkeys</string>
+    <string name="subtype_label">OSkeys — Indonesia</string>
+    <string name="subtype_en">OSkeys — English</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#81E0DB</item>
+        <item name="android:windowBackground">#0E151F</item>
+        <item name="android:statusBarColor">#0E151F</item>
+        <item name="android:navigationBarColor">#0E151F</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
