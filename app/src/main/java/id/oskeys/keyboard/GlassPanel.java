@@ -45,7 +45,7 @@ final class GlassPanel extends FrameLayout {
     int dp(float n){return Math.round(n*getResources().getDisplayMetrics().density);}
     private int ink(){return prefs.dark()?0xffeef9fb:0xff172b39;}
     private int tint(){return prefs.dark()?0xff8cf3eb:0xff006d73;}
-    private boolean animate(){return !prefs.eco()&&prefs.get("animations",true);}
+    private boolean animationsEnabled(){return !prefs.eco()&&prefs.get("animations",true);}
     private boolean liquid(){return !"Frosted".equals(prefs.glass());}
     private boolean frosted(){return !"Liquid".equals(prefs.glass());}
     void state(boolean shift,boolean capsLock,boolean password,boolean suggestions,int mode,String enter) {
@@ -115,7 +115,7 @@ final class GlassPanel extends FrameLayout {
     @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility); if(visibility==VISIBLE)updateAnimation();else stopAnimation();}
     private void stopAnimation(){if(shimmer!=null){shimmer.cancel();shimmer=null;}}
     private void updateAnimation(){
-        if(!isAttachedToWindow()||getWindowVisibility()!=VISIBLE||!prefs.beta()||!animate()||!liquid()){stopAnimation();return;}
+        if(!isAttachedToWindow()||getWindowVisibility()!=VISIBLE||!prefs.beta()||!animationsEnabled()||!liquid()){stopAnimation();return;}
         if(shimmer!=null)return;
         shimmer=ValueAnimator.ofFloat(0,1);shimmer.setDuration(6500);shimmer.setRepeatCount(ValueAnimator.INFINITE);
         shimmer.setInterpolator(new android.view.animation.LinearInterpolator());
@@ -203,14 +203,14 @@ final class GlassPanel extends FrameLayout {
         v.setOnTouchListener(new OnTouchListener(){
             boolean down,repeated,inside;
             final Runnable repeat=new Runnable(){public void run(){if(down&&inside){repeated=true;sink.key(key);handler.postDelayed(this,65);}}};
-            private void stop(){down=false;handler.removeCallbacks(repeat);v.animate().cancel();v.setBackground(keyShape(special,false));if(animate())v.animate().scaleX(1).scaleY(1).setDuration(210).setInterpolator(new OvershootInterpolator(2.2f)).start();else{v.setScaleX(1);v.setScaleY(1);}hideBubble();}
+            private void stop(){down=false;handler.removeCallbacks(repeat);v.animate().cancel();v.setBackground(keyShape(special,false));if(animationsEnabled())v.animate().scaleX(1).scaleY(1).setDuration(210).setInterpolator(new OvershootInterpolator(2.2f)).start();else{v.setScaleX(1);v.setScaleY(1);}hideBubble();}
             public boolean onTouch(View view,android.view.MotionEvent e){
                 switch(e.getActionMasked()){
                     case MotionEvent.ACTION_DOWN:
                         down=true;inside=true;repeated=false;
                         v.animate().cancel();v.setBackground(keyShape(special,true));
                         if(prefs.get("haptic",true))v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-                        if(animate())v.animate().scaleX(.91f).scaleY(.88f).setDuration(65).start();
+                        if(animationsEnabled())v.animate().scaleX(.91f).scaleY(.88f).setDuration(65).start();
                         if(!special&&!secure&&prefs.get("popup",true)&&!prefs.eco()&&page!=3)showBubble(v,v.getText().toString());
                         if("DEL".equals(key))handler.postDelayed(repeat,390);
                         return true;
@@ -230,8 +230,8 @@ final class GlassPanel extends FrameLayout {
         bubble.setX(Math.max(dp(4),Math.min(getWidth()-dp(58),a[0]-b[0]+(v.getWidth()-dp(54))/2f)));
         bubble.setY(Math.max(0,a[1]-b[1]-dp(60)));
         bubble.animate().cancel();bubble.setVisibility(VISIBLE);bubble.setScaleX(.70f);bubble.setScaleY(.70f);bubble.setAlpha(1);
-        if(animate())bubble.animate().scaleX(1).scaleY(1).setDuration(240).setInterpolator(new OvershootInterpolator(2.4f)).start();
+        if(animationsEnabled())bubble.animate().scaleX(1).scaleY(1).setDuration(240).setInterpolator(new OvershootInterpolator(2.4f)).start();
         else {bubble.setScaleX(1);bubble.setScaleY(1);}
     }
-    private void hideBubble(){bubble.animate().cancel(); if(animate())bubble.animate().alpha(0).scaleX(.8f).scaleY(.8f).setDuration(95).withEndAction(()->bubble.setVisibility(INVISIBLE)).start();else bubble.setVisibility(INVISIBLE);}
+    private void hideBubble(){bubble.animate().cancel(); if(animationsEnabled())bubble.animate().alpha(0).scaleX(.8f).scaleY(.8f).setDuration(95).withEndAction(()->bubble.setVisibility(INVISIBLE)).start();else bubble.setVisibility(INVISIBLE);}
 }
