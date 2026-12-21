@@ -1,38 +1,32 @@
-# ◈ OSkeys
-**An original glass keyboard for Android.** Lightweight native IME, no account or network access.
+# OSkeys • Glass Edition
 
-## Features
-- Frosted: softly diffused backdrop; Liquid: layered specular highlights; Hybrid: both.
-- Three independent performance profiles: **Hemat** (static colors, no bounce/popups), **Normal** (glass and spring key animation), **Beta** (experimental moving glass highlight).
-- Theme (system / dark / light), height (75–135%), background brightness, optional bubble preview and haptic feedback.
-- QWERTY, number and symbol pages, emoji, shift, double-tap caps lock, long-press backspace, contextual enter actions and IME switcher.
-- Indonesian and English offline word suggestions and optional conservative dictionary autocorrect. The starter lexicon is intentionally small.
-- In-app interactive preview and setup status. No Internet permission or keyboard history storage; suggestions and popups are disabled in password fields.
-- Android 6+ (API 23), universal APK (Java only).
+An original monochrome Android IME supporting Android 6+ and 32/64-bit devices.
 
-The visual style is independently designed. Glass effects are simulated using lightweight native gradients and highlights; they do not sample or blur other apps' underlying content.
+## What's new in 1.1.0
+- Pure black or white backgrounds, no colored gradients. Independent keyboard and key opacity sliders.
+- Frosted, Liquid and Hybrid options: flat or outlined translucent keys, with optional monochrome water-ripple backdrop on Liquid/Hybrid. Hemat, Normal and Beta control animations and effects.
+- Original SVG emoji icon rendered as Android VectorDrawable; vector shift, backspace, enter, globe and settings.
+- Full customization: height, font size, corner radius, key spacing, number row, toolbar, water intensity, animated key preview, sound, haptic feedback, repeat-delete delay, language, suggestions, autocorrect, capitalization and reset.
+- Native InputMethodService, registration status, enable and choose-IME buttons, and a system text-field test.
+- Local Indonesian/English starter lexicon, emojis, symbols and privacy mode for sensitive inputs. No internet, microphone or storage permission. No typed history.
+- Full settings preview. Appearance and opacity depend on Android's IME compositor; do not expect real backdrop refraction behind other apps. Water is a drawn ripple effect, not an iOS system shader.
 
 ## Install
-1. Open [Releases](https://github.com/fareezcen/OSkeys-/releases/latest) and download the APK.
-2. Allow installation from your browser if Android asks.
-3. Launch OSkeys and tap **Aktifkan OSkeys**. Enable it in Android's input method settings.
-4. Return and tap **Jadikan keyboard aktif**. Select OSkeys.
-5. Customize the appearance and test typing.
-
-Android displays a standard keyboard privacy warning. OSkeys has no runtime network, microphone, contact or storage permissions. Never install a keyboard APK from an untrusted source.
+1. Download the latest APK from [Releases](https://github.com/fareezcen/OSkeys-/releases/latest).
+2. If the existing OSkeys uses a different signing certificate, uninstall it first (settings are reset).
+3. Open OSkeys; press **Aktifkan**, allow OSkeys in system keyboard settings, then return.
+4. Press **Pilih keyboard** and choose OSkeys, then use **Uji keyboard sistem**.
+5. Customize the keyboard and test the preview.
 
 ## Build
-Use JDK 17, Gradle 8.9, Android SDK 35 and Android build tools 35.0.0.
+JDK 17, Gradle 8.9 and Android SDK 35:
 ```sh
 bash tests/test-lexicon.sh
 gradle :app:assembleDebug
 ```
-CI tests the lexicon, builds and lints the release, verifies its APK signature, generates SHA-256 checksums, and publishes v1.0.0 as latest once successful.
 
-For stable future releases, configure repository Actions secrets OSKEYS_KEYSTORE_BASE64, OSKEYS_STORE_PASSWORD, OSKEYS_KEY_ALIAS, and OSKEYS_KEY_PASSWORD with a privately backed-up signing key before building. If absent, CI makes a one-time preview signing identity. Android will require uninstall/reinstall when a future APK is signed with a different certificate; never commit a signing key.
+CI checks the local dictionary, compiles and lints, verifies the APK signature/checksum, then installs the signed APK on an Android 10 emulator and checks registration, setting, and visible IME. Only a successful run publishes the latest release.
 
-### Known limitations
-- A small starter offline lexicon; no cloud AI, swipe typing, or speech recognition.
-- Glass is simulated even on Android 10, not a live backdrop blur from another app.
-- Actual latency, thermal behavior and compatibility must be verified on physical devices.
-- OSkeys is independent and not associated with Apple.
+For stable upgrade signing, configure repository Actions secrets OSKEYS_KEYSTORE_BASE64, OSKEYS_STORE_PASSWORD, OSKEYS_KEY_ALIAS, and OSKEYS_KEY_PASSWORD. Without them, CI creates a new signing key for each preview build; reinstall may be necessary. Never commit a private signing key.
+
+OSkeys is independent and not associated with Apple.

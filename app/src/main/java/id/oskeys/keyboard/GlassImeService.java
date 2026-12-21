@@ -18,6 +18,9 @@ public final class GlassImeService extends InputMethodService implements GlassPa
     private String enter="↵";
     @Override public void onCreate(){super.onCreate();prefs=new Prefs(this);}
     @Override public android.view.View onCreateInputView(){
+        if(getWindow()!=null&&getWindow().getWindow()!=null){
+            getWindow().getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        }
         panel=new GlassPanel(this,prefs,this);updatePanel();return panel;
     }
     @Override public boolean onEvaluateFullscreenMode(){return false;}
@@ -42,7 +45,14 @@ public final class GlassImeService extends InputMethodService implements GlassPa
         shift=initialShift(attribute);
     }
     @Override public void onStartInputView(EditorInfo info,boolean restarting){
-        super.onStartInputView(info,restarting);updatePanel();
+        super.onStartInputView(info,restarting);
+        if(getWindow()!=null&&getWindow().getWindow()!=null){
+            getWindow().getWindow().setNavigationBarColor(prefs.dark()?android.graphics.Color.BLACK:android.graphics.Color.WHITE);
+            if(Build.VERSION.SDK_INT>=26){android.view.View decor=getWindow().getWindow().getDecorView();
+                int flags=decor.getSystemUiVisibility();
+                decor.setSystemUiVisibility(prefs.dark()?flags&~android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:flags|android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
+        }
+        updatePanel();
     }
     private boolean initialShift(EditorInfo info){
         if(!lettersOnly||secure||!prefs.get("capitalize",true))return false;
